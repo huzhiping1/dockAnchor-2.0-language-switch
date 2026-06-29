@@ -1,175 +1,195 @@
 # DockAnchor
 
-A macOS app that prevents the dock from moving between displays in multi-monitor setups.
+一款 macOS 应用，用于防止多显示器环境中 Dock 在不同屏幕之间移动。
 
 ![DockAnchor](images/main_ui.png)
 
-## Problem
+## 问题
 
-In macOS with multiple monitors, the dock automatically moves to whichever display your cursor approaches at the bottom edge. This can be distracting and interfere with workflow, especially when you want the dock to stay on your primary display.
+在 macOS 多显示器环境中，当鼠标靠近某块屏幕的底部边缘时，Dock 会自动移动到那块屏幕上。这个行为很容易打断工作流，尤其是你希望 Dock 始终停留在主显示器上时。
 
-## Solution
+## 解决方案
 
-DockAnchor intercepts mouse movement events and blocks the dock from moving to secondary displays. Unlike scripts that kill and restart the dock (causing flashing and animations), DockAnchor prevents the movement entirely at the system level.
+DockAnchor 会拦截鼠标移动事件，并阻止 Dock 移动到副显示器。与通过杀死并重启 Dock 的脚本不同，DockAnchor 在系统事件层面阻止移动，因此不会造成闪烁、动画或 Dock 重启延迟。
 
-## Features
+## 功能
+
 ![DockAnchor](images/monitor_and_block.png)
 
-- **Start app at login**: Automatically launch DockAnchor when you log in
-- **Run in background**: Keep protection active even when the main window is closed
-- **Dock Icon**: Displays a status icon in the macOS dock
-- **Menu Bar Icon**: Shows app icon in the menu bar for quick access
-- **Display Selection**: Choose which display the dock should stay on
-- **Real-time Display Detection**: Detects when monitors are connected or disconnected
-- **Auto Fallback**: Automatic fallback to Primary display when selected anchor display is removed
-- **Friendly Display Names**: Automatically detects and displays connected monitors with user-friendly names
-- **Check for Updates**: Automatically checks for new releases and updates
-- **Show DockAnchor**: Provides a simple way to access the app's main window
-- **Anchor Display**: Select which display the dock should remain on
-- **Status Monitoring**: Real-time feedback on protection status
-- **Primary Display Identification**: Displays the primary display in the settings
+- **登录时启动**：登录 macOS 后自动启动 DockAnchor
+- **后台运行**：即使关闭主窗口，也持续保持保护状态
+- **Dock 图标**：在 macOS Dock 中显示应用状态图标
+- **菜单栏图标**：在菜单栏中显示应用图标，便于快速访问
+- **语言切换**：可在中文和英文界面之间切换
+- **显示器选择**：选择 Dock 应该固定在哪一块显示器上
+- **实时显示器检测**：检测显示器连接或断开
+- **自动回退**：所选锚点显示器移除后，自动回退到主显示器
+- **友好的显示器名称**：自动检测并显示易读的显示器名称
+- **检查更新**：自动检查新版本和更新
+- **显示 DockAnchor**：提供访问应用主窗口的快捷入口
+- **锚点显示器**：选择 Dock 应保持所在的显示器
+- **状态监控**：实时反馈保护状态
+- **主显示器识别**：在设置中标识主显示器
 
-### Settings
+### 设置
 
 ![DockAnchor](images/settings_ui.png)
 
-### Menu Bar Menu
+### 菜单栏菜单
 
 ![DockAnchor](images/menu_bar.png)
 
-## Installation
+## 安装
 
-### Building from Source
-1. Clone this repository
-2. Open `DockAnchor.xcodeproj` in Xcode
-3. Build and run the project
-4. **Grant accessibility permissions when prompted** (required for functionality)
-5. Optionally enable "Start at Login" in settings
+### 从源码构建
 
-### Download Pre-Built App
-- Download the latest release from the releases page
+1. 克隆此仓库
+2. 用 Xcode 打开 `DockAnchor.xcodeproj`
+3. 构建并运行项目
+4. **按提示授予辅助功能权限**（功能必需）
+5. 可选：在设置中启用“登录时启动”
 
-## Required Permissions
+### 下载预构建应用
 
-### Accessibility Permissions (Required)
-DockAnchor requires accessibility permissions to function properly. This allows the app to:
-- Monitor mouse movement events across all displays
-- Intercept dock trigger events on secondary displays
-- Provide seamless dock movement prevention
+- 从 Releases 页面下载最新版本
 
-**To grant permissions:**
-1. When first launched, DockAnchor will prompt for accessibility access
-2. Go to **System Preferences → Security & Privacy → Privacy → Accessibility**
-3. Click the lock icon to make changes
-4. Add DockAnchor to the list and check the box
-5. Restart DockAnchor if needed
+## 必需权限
 
-**Note:** Without accessibility permissions, DockAnchor cannot prevent dock movement between displays.
+### 辅助功能权限（必需）
 
-## Usage
+DockAnchor 需要辅助功能权限才能正常工作。该权限允许应用：
 
-### First Launch
-1. Launch DockAnchor
-2. Click "Start Protection" to begin monitoring
-3. **Grant accessibility permissions when prompted** (see above)
-4. The dock will now be anchored to your selected display
+- 监控所有显示器上的鼠标移动事件
+- 拦截副显示器上的 Dock 触发事件
+- 平滑地阻止 Dock 在屏幕之间移动
 
-### Menu Bar Icon
-- Shows protection status (green = active, red = inactive)
-- Right-click for quick access to controls
-- Left-click to open the main window
-- Displays current anchor display and protection status
+**授权步骤：**
 
-### Settings
+1. 首次启动时，DockAnchor 会请求辅助功能访问权限
+2. 前往**系统设置 → 隐私与安全性 → 辅助功能**
+3. 根据系统提示解锁并允许更改
+4. 将 DockAnchor 添加到列表并勾选启用
+5. 如有需要，重新启动 DockAnchor
 
-#### Startup & Background
-- **Start at Login**: Automatically launch DockAnchor when you log in
-- **Run in Background**: Keep protection active even when window is closed
+**注意：** 如果没有辅助功能权限，DockAnchor 无法阻止 Dock 在显示器之间移动。
 
-#### Interface
-- **Show Menu Bar Icon**: Display status icon in menu bar
-- **Hide from Dock**: Hide the app from the dock when running (access via menu bar only)
+## 使用
 
-#### Display Selection
-- **Anchor Display**: Choose which display the dock should stay on
-- **Display Detection**: Automatically detects all connected displays with friendly names
-- **Primary Display Support**: Special handling for primary display designation
+### 首次启动
 
-## How It Works
+1. 启动 DockAnchor
+2. 点击“启动保护”开始监控
+3. **按提示授予辅助功能权限**（见上文）
+4. Dock 现在会固定在你选择的显示器上
 
-DockAnchor works by:
+### 菜单栏图标
 
-1. **Event Monitoring**: Creates a low-level event tap to monitor mouse movements
-2. **Zone Detection**: Calculates dock trigger zones on secondary displays
-3. **Event Blocking**: Prevents mouse events from reaching the dock when in trigger zones
-4. **Status Tracking**: Provides real-time feedback on protection status
-5. **Display Management**: Uses system APIs to get actual display names and positions
+- 显示保护状态（绿色 = 已启动，红色 = 未启动）
+- 右键点击可快速访问控制项
+- 左键点击可打开主窗口
+- 显示当前锚点显示器和保护状态
 
-This approach is superior to dock-killing scripts because:
-- No visual flashing or animations
-- No interruption to running applications
-- No dock restart delays
-- Seamless user experience
+### 设置
 
-## Technical Details
+#### 启动与后台运行
 
-### System Requirements
-- macOS 10.15 (Catalina) or later
-- **Accessibility permissions (required)**
-- Multiple displays (for the feature to be useful)
+- **登录时启动**：登录 macOS 后自动启动 DockAnchor
+- **后台运行**：窗口关闭后仍保持保护状态
 
-### Permissions Required
-- **Accessibility**: Required to monitor mouse events and control system behavior
-- **Apple Events**: Used to force dock positioning when needed
+#### 界面
 
-### Architecture
-- **SwiftUI**: Modern declarative UI framework
-- **Core Data**: Settings and preferences storage
-- **Accessibility APIs**: System-level event monitoring
-- **Menu Bar Integration**: Background operation support
-- **Display Detection**: System profiler integration for display names
+- **显示菜单栏图标**：在菜单栏显示状态图标
+- **从 Dock 隐藏**：运行时从 Dock 隐藏应用，只通过菜单栏访问
+- **语言**：在中文和英文界面之间切换
 
-## Privacy & Security
+#### 显示器选择
 
-DockAnchor:
-- Only monitors mouse movement events
-- Does not collect or transmit any personal data. none.
-- Runs entirely locally on your machine
-- Source code is open and auditable
-- **Requires accessibility permissions for core functionality**
+- **锚点显示器**：选择 Dock 应该停留在哪一块显示器上
+- **显示器检测**：自动检测所有已连接显示器，并显示易读名称
+- **主显示器支持**：针对主显示器标识进行特殊处理
 
-## Development
+## 工作原理
 
-### Building from Source
+DockAnchor 的工作方式：
+
+1. **事件监控**：创建底层事件监听，用于监控鼠标移动
+2. **区域检测**：计算副显示器上的 Dock 触发区域
+3. **事件拦截**：鼠标进入触发区域时，阻止事件传递给 Dock
+4. **状态追踪**：实时反馈保护状态
+5. **显示器管理**：使用系统 API 获取实际显示器名称和位置
+
+这种方式优于重启 Dock 的脚本，因为：
+
+- 没有视觉闪烁或动画干扰
+- 不会中断正在运行的应用
+- 没有 Dock 重启延迟
+- 用户体验更平滑
+
+## 技术细节
+
+### 系统要求
+
+- macOS 10.15（Catalina）或更高版本
+- **辅助功能权限（必需）**
+- 多显示器环境（此功能在多屏环境下最有价值）
+
+### 所需权限
+
+- **辅助功能**：用于监控鼠标事件并控制系统行为
+- **Apple Events**：必要时用于强制 Dock 定位
+
+### 架构
+
+- **SwiftUI**：现代声明式 UI 框架
+- **Core Data**：设置和偏好存储
+- **Accessibility APIs**：系统级事件监控
+- **菜单栏集成**：支持后台运行
+- **显示器检测**：通过系统信息集成获取显示器名称
+
+## 隐私与安全
+
+DockAnchor：
+
+- 只监控鼠标移动事件
+- 不收集或传输任何个人数据
+- 完全在本机运行
+- 源代码开放，可审计
+- **核心功能需要辅助功能权限**
+
+## 开发
+
+### 从源码构建
+
 ```bash
 git clone https://github.com/yourusername/DockAnchor.git
 cd DockAnchor
 open DockAnchor.xcodeproj
 ```
 
-### Contributing
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly on multiple monitor setups
-5. **Ensure accessibility permissions work correctly**
-6. Submit a pull request
+### 贡献
 
-## License
+1. Fork 此仓库
+2. 创建功能分支
+3. 完成修改
+4. 在多显示器环境中充分测试
+5. **确保辅助功能权限流程正常**
+6. 提交 Pull Request
 
-MIT License - see LICENSE file for details.
+## 许可证
 
-## Support
+MIT License，详见 `LICENSE` 文件。
 
-For issues, feature requests, or questions:
-- Open an issue on GitHub
-- Provide system information (macOS version, monitor setup)
-- **Include accessibility permission status**
-- Include steps to reproduce any problems
-- Check the troubleshooting section above first
+## 支持
 
+如需反馈问题、请求功能或提出疑问：
 
-If you find my work helpful, please consider:
+- 在 GitHub 上提交 issue
+- 提供系统信息（macOS 版本、显示器配置）
+- **包含辅助功能权限状态**
+- 附上复现问题的步骤
+- 先查看上方的故障排查相关说明
+
+如果你觉得这个项目有帮助，可以考虑支持原作者：
 
 <a href="https://www.buymeacoffee.com/bwya77" style="margin-right: 10px;">
     <img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" />

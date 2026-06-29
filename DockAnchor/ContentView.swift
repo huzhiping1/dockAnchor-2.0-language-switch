@@ -11,6 +11,7 @@ import SwiftUI
 
 struct OnboardingView: View {
     @Binding var hasPermissions: Bool
+    @EnvironmentObject var appSettings: AppSettings
     
     var body: some View {
         VStack(spacing: 24) {
@@ -18,21 +19,21 @@ struct OnboardingView: View {
                 .font(.system(size: 60))
                 .foregroundColor(.red)
             
-            Text("Permissions Required")
+            Text(appSettings.text(.permissionsRequired))
                 .font(.title)
                 .fontWeight(.bold)
             
-            Text("DockAnchor needs Accessibility access to:\n1. Detect mouse position\n2. Block Dock movement\n3. Detect the 'Option' key for unlocking")
+            Text(appSettings.text(.permissionsDescription))
                 .multilineTextAlignment(.center)
                 .foregroundColor(.secondary)
             
-            Button("Open System Settings") {
+            Button(appSettings.text(.openSystemSettings)) {
                 openSecurityPane()
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             
-            Text("Waiting for permission...")
+            Text(appSettings.text(.waitingForPermission))
                 .font(.caption)
                 .italic()
                 .opacity(0.6)
@@ -90,7 +91,7 @@ struct ContentView: View {
                 
                 // Current Anchor Info
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("CURRENT ANCHOR")
+                    Text(appSettings.text(.currentAnchor))
                         .font(.xs)
                         .fontWeight(.bold)
                         .foregroundColor(.secondary)
@@ -105,7 +106,7 @@ struct ContentView: View {
                     .background(Color(NSColor.controlBackgroundColor))
                     .cornerRadius(8)
                     
-                    Text("This anchor is saved for your current monitor setup.")
+                    Text(appSettings.text(.anchorSavedForCurrentSetup))
                         .font(.caption2)
                         .foregroundColor(.secondary)
                 }
@@ -117,7 +118,7 @@ struct ContentView: View {
                     }) {
                         HStack {
                             Image(systemName: dockMonitor.isActive ? "pause.circle.fill" : "play.circle.fill")
-                            Text(dockMonitor.isActive ? "Stop" : "Start")
+                            Text(dockMonitor.isActive ? appSettings.text(.stop) : appSettings.text(.start))
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
@@ -128,7 +129,7 @@ struct ContentView: View {
                     Button(action: {
                         dockMonitor.setAnchorToCurrentMouseDisplay()
                     }) {
-                        Text("Set Anchor Here")
+                        Text(appSettings.text(.setAnchorHere))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
                     }
@@ -147,11 +148,11 @@ struct ContentView: View {
                 .buttonStyle(.plain)
                 .popover(isPresented: $showingSettings) {
                     SettingsView()
-                        .frame(width: 300, height: 350)
+                        .frame(width: 320, height: 410)
                 }
                 
                 Spacer()
-                Text("Hold 'Option' to temporarily unlock")
+                Text(appSettings.text(.holdOptionToUnlock))
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
@@ -168,18 +169,27 @@ struct SettingsView: View {
     
     var body: some View {
         Form {
-            Section(header: Text("Startup")) {
-                Toggle("Launch at Login", isOn: $appSettings.startAtLogin)
-                Toggle("Run in Background", isOn: $appSettings.runInBackground)
+            Section(header: Text(appSettings.text(.startup))) {
+                Toggle(appSettings.text(.launchAtLogin), isOn: $appSettings.startAtLogin)
+                Toggle(appSettings.text(.runInBackground), isOn: $appSettings.runInBackground)
             }
             
-            Section(header: Text("Appearance")) {
-                Toggle("Show Menu Bar Icon", isOn: $appSettings.showStatusIcon)
-                Toggle("Hide from Dock", isOn: $appSettings.hideFromDock)
+            Section(header: Text(appSettings.text(.appearance))) {
+                Toggle(appSettings.text(.showMenuBarIcon), isOn: $appSettings.showStatusIcon)
+                Toggle(appSettings.text(.hideFromDock), isOn: $appSettings.hideFromDock)
+            }
+
+            Section(header: Text(appSettings.text(.language))) {
+                Picker(appSettings.text(.language), selection: $appSettings.language) {
+                    ForEach(AppLanguage.allCases) { language in
+                        Text(language.displayName).tag(language)
+                    }
+                }
+                .pickerStyle(.segmented)
             }
             
-            Section(footer: Text("If you hide the icon, relaunch the app to restore settings.")) {
-                Button("Quit DockAnchor") {
+            Section(footer: Text(appSettings.text(.hideIconFooter))) {
+                Button(appSettings.text(.quitDockAnchor)) {
                     NSApp.terminate(nil)
                 }
             }

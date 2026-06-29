@@ -12,17 +12,31 @@ import Cocoa
 import CoreGraphics
 import Combine
 
+private enum DockStatusKind {
+    case ready
+    case anchoredTo
+    case restoredAnchor
+    case defaultedTo
+    case eventTapFailed
+    case protectionActive
+    case protectionStopped
+    case temporarilyUnlocked
+}
+
 class DockMonitor: ObservableObject {
     static let shared = DockMonitor()
     
     @Published var isActive = false
-    @Published var anchoredDisplayName: String = "None"
-    @Published var statusMessage = "Ready"
+    @Published var anchoredDisplayName: String = AppText.text(.notSet)
+    @Published var statusMessage = AppText.text(.ready)
     @Published var isUnlockedTemporarily = false
     
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
     private var anchorDisplay: HardwareDisplay?
+    private var isDefaultAnchor = false
+    private var statusKind: DockStatusKind = .ready
+    private var statusDisplayID: String?
     private var globalMonitor: Any?
     
     init() {
@@ -37,7 +51,7 @@ class DockMonitor: ObservableObject {
     // MARK: - Anchor Logic
     
     @objc private func handleScreenChange() {
-        print("📺 Screen parameters changed. Re-evaluating environment...")
+        print(AppText.text(.logScreenParametersChanged))
         DisplayManager.shared.refreshHardwareMap()
         restoreSavedAnchor()
     }
@@ -49,9 +63,10 @@ class DockMonitor: ObservableObject {
             
             if let hwDisplay = DisplayManager.shared.getDisplayByDirectID(displayID) {
                 self.anchorDisplay = hwDisplay
-                self.anchoredDisplayName = hwDisplay.name
+                self.isDefaultAnchor = false
+                refreshAnchorDisplayName()
                 DisplayManager.shared.saveAnchorForCurrentEnvironment(anchorPersistentID: hwDisplay.id)
-                updateStatus("Anchored to: \(hwDisplay.name)")
+                updateStatus(.anchoredTo, display: hwDisplay)
             }
         }
     }
@@ -59,13 +74,15 @@ class DockMonitor: ObservableObject {
     func restoreSavedAnchor() {
         if let savedDisplay = DisplayManager.shared.getSavedAnchorForCurrentEnvironment() {
             self.anchorDisplay = savedDisplay
-            self.anchoredDisplayName = savedDisplay.name
-            updateStatus("Restored Anchor: \(savedDisplay.name)")
+            self.isDefaultAnchor = false
+            refreshAnchorDisplayName()
+            updateStatus(.restoredAnchor, display: savedDisplay)
         } else {
             if let mainScreen = DisplayManager.shared.currentDisplays.first(where: { $0.isBuiltIn }) ?? DisplayManager.shared.currentDisplays.first {
                 self.anchorDisplay = mainScreen
-                self.anchoredDisplayName = mainScreen.name + " (Default)"
-                updateStatus("Defaulted to: \(mainScreen.name)")
+                self.isDefaultAnchor = true
+                refreshAnchorDisplayName()
+                updateStatus(.defaultedTo, display: mainScreen)
             }
         }
     }
@@ -101,7 +118,7 @@ class DockMonitor: ObservableObject {
             },
             userInfo: observer
         ) else {
-            updateStatus("Failed to create Event Tap. Check Permissions.")
+            updateStatus(.eventTapFailed)
             return
         }
         
@@ -111,7 +128,7 @@ class DockMonitor: ObservableObject {
         CGEvent.tapEnable(tap: tap, enable: true)
         
         isActive = true
-        updateStatus("Protection Active")
+        updateStatus(.protectionActive)
     }
     
     func stopMonitoring() {
@@ -131,7 +148,7 @@ class DockMonitor: ObservableObject {
         }
         
         isActive = false
-        updateStatus("Protection Stopped")
+        updateStatus(.protectionStopped)
     }
     
     // MARK: - Event Handling
@@ -141,7 +158,7 @@ class DockMonitor: ObservableObject {
         DispatchQueue.main.async {
             if isOptionHeld != self.isUnlockedTemporarily {
                 self.isUnlockedTemporarily = isOptionHeld
-                self.updateStatus(isOptionHeld ? "UNLOCKED (Option Held)" : "Protection Active")
+                self.updateStatus(isOptionHeld ? .temporarilyUnlocked : .protectionActive)
             }
         }
     }
@@ -172,9 +189,62 @@ class DockMonitor: ObservableObject {
         return Unmanaged.passUnretained(event)
     }
     
-    private func updateStatus(_ msg: String) {
+    func refreshLocalizedText() {
+        DisplayManager.shared.refreshHardwareMap()
+
+        if let anchorID = anchorDisplay?.id,
+           let updatedDisplay = DisplayManager.shared.getDisplayByPersistentID(anchorID) {
+            anchorDisplay = updatedDisplay
+        }
+
+        refreshAnchorDisplayName()
+        updateStatusMessage()
+    }
+
+    private func refreshAnchorDisplayName() {
+        if let display = anchorDisplay {
+            anchoredDisplayName = display.name + (isDefaultAnchor ? AppText.text(.defaultSuffix) : "")
+        } else {
+            anchoredDisplayName = AppText.text(.notSet)
+        }
+    }
+
+    private func updateStatus(_ kind: DockStatusKind, display: HardwareDisplay? = nil) {
+        statusKind = kind
+        if let display = display {
+            statusDisplayID = display.id
+        }
+        updateStatusMessage()
+    }
+
+    private func updateStatusMessage() {
+        let msg = localizedStatusMessage()
         DispatchQueue.main.async {
             self.statusMessage = msg
+        }
+    }
+
+    private func localizedStatusMessage() -> String {
+        let display = statusDisplayID.flatMap { DisplayManager.shared.getDisplayByPersistentID($0) } ?? anchorDisplay
+        let displayName = display?.name ?? AppText.text(.notSet)
+
+        switch statusKind {
+        case .ready:
+            return AppText.text(.ready)
+        case .anchoredTo:
+            return AppText.anchoredTo(displayName)
+        case .restoredAnchor:
+            return AppText.restoredAnchor(displayName)
+        case .defaultedTo:
+            return AppText.defaultedTo(displayName)
+        case .eventTapFailed:
+            return AppText.text(.eventTapFailed)
+        case .protectionActive:
+            return AppText.text(.protectionActive)
+        case .protectionStopped:
+            return AppText.text(.protectionStopped)
+        case .temporarilyUnlocked:
+            return AppText.text(.temporarilyUnlocked)
         }
     }
 }

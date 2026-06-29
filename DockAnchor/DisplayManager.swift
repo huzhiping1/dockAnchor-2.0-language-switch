@@ -47,7 +47,7 @@ class DisplayManager {
             let display = HardwareDisplay(
                 id: persistentID,
                 directDisplayID: displayID,
-                name: screen.localizedName,
+                name: AppText.displayName(for: screen.localizedName, isBuiltIn: isBuiltIn),
                 isBuiltIn: isBuiltIn
             )
             
@@ -55,7 +55,7 @@ class DisplayManager {
         }
         
         self.currentDisplays = newMap
-        print("🖥️ Display Map Refreshed: \(currentDisplays.map { $0.name })")
+        print(AppText.displayMapRefreshed(currentDisplays.map { $0.name }))
     }
     
     // MARK: - Environment Collections logic
@@ -72,7 +72,7 @@ class DisplayManager {
         collections[signature] = anchorPersistentID
         UserDefaults.standard.set(collections, forKey: kCollectionsKey)
         
-        print("✅ Saved Collection: Environment [\(signature)] -> Anchor [\(anchorPersistentID)]")
+        print(AppText.savedCollection(signature: signature, anchorPersistentID: anchorPersistentID))
     }
     
     func getSavedAnchorForCurrentEnvironment() -> HardwareDisplay? {
@@ -80,7 +80,7 @@ class DisplayManager {
         let collections = UserDefaults.standard.dictionary(forKey: kCollectionsKey) as? [String: String] ?? [:]
         
         guard let savedAnchorID = collections[signature] else {
-            print("⚠️ No saved anchor for this environment.")
+            print(AppText.text(.logNoSavedAnchor))
             return nil
         }
         
@@ -94,4 +94,5 @@ class DisplayManager {
     func getDisplayByDirectID(_ id: CGDirectDisplayID) -> HardwareDisplay? {
         return currentDisplays.first(where: { $0.directDisplayID == id })
     }
+
 }

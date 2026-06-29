@@ -46,6 +46,7 @@ struct DockAnchorApp: App {
                     }
             } else {
                 OnboardingView(hasPermissions: $hasPermissions)
+                    .environmentObject(appSettings)
                     .onAppear(perform: startPermissionCheck)
             }
         }
@@ -54,12 +55,12 @@ struct DockAnchorApp: App {
         .handlesExternalEvents(matching: Set(arrayLiteral: "main"))
         .commands {
             CommandGroup(after: .appInfo) {
-                Button("Show DockAnchor") {
+                Button(appSettings.text(.showDockAnchor)) {
                     MenuBarManager.shared.showMainWindow()
                 }
                 .keyboardShortcut("d", modifiers: [.command, .option])
                 
-                Button(dockMonitor.isActive ? "Stop Protection" : "Start Protection") {
+                Button(dockMonitor.isActive ? appSettings.text(.stopProtection) : appSettings.text(.startProtection)) {
                     dockMonitor.toggleProtection()
                 }
                 .keyboardShortcut("p", modifiers: [.command, .option])
@@ -112,7 +113,7 @@ class ApplicationDelegate: NSObject, NSApplicationDelegate {
     }
     
     func startServices() {
-        print("🚀 Starting DockAnchor Services...")
+        print(AppText.text(.logStartingServices))
         MenuBarManager.shared.start()
         DisplayManager.shared.refreshHardwareMap()
         DockMonitor.shared.restoreSavedAnchor()
@@ -148,6 +149,10 @@ class MenuBarManager: NSObject, ObservableObject {
         settings.$showStatusIcon
             .sink { [weak self] show in self?.updateStatusBarVisibility(isVisible: show) }
             .store(in: &cancellables)
+
+        settings.$language
+            .sink { [weak self] _ in self?.updateMenu() }
+            .store(in: &cancellables)
         
         monitor.$isActive
             .sink { [weak self] _ in self?.updateMenu() }
@@ -182,8 +187,9 @@ class MenuBarManager: NSObject, ObservableObject {
         
         let menu = NSMenu()
         let monitor = DockMonitor.shared
+        let settings = AppSettings.shared
         
-        let statusTitle = monitor.isActive ? "🟢 Protection Active" : "🔴 Protection Inactive"
+        let statusTitle = monitor.isActive ? "🟢 \(settings.text(.protectionActive))" : "🔴 \(settings.text(.protectionInactive))"
         menu.addItem(NSMenuItem(title: statusTitle, action: nil, keyEquivalent: ""))
         
         let anchorTitle = "⚓️ \(monitor.anchoredDisplayName)"
@@ -192,24 +198,24 @@ class MenuBarManager: NSObject, ObservableObject {
         menu.addItem(NSMenuItem.separator())
         
         let toggleItem = NSMenuItem(
-            title: monitor.isActive ? "Stop Protection" : "Start Protection",
+            title: monitor.isActive ? settings.text(.stopProtection) : settings.text(.startProtection),
             action: #selector(toggleProtection),
             keyEquivalent: "p"
         )
         toggleItem.target = self
         menu.addItem(toggleItem)
         
-        let setAnchorItem = NSMenuItem(title: "Set Anchor to Current Screen", action: #selector(setAnchorToCurrent), keyEquivalent: "s")
+        let setAnchorItem = NSMenuItem(title: settings.text(.setAnchorToCurrentScreen), action: #selector(setAnchorToCurrent), keyEquivalent: "s")
         setAnchorItem.target = self
         menu.addItem(setAnchorItem)
         
         menu.addItem(NSMenuItem.separator())
         
-        let showItem = NSMenuItem(title: "Open Settings...", action: #selector(showMainWindow), keyEquivalent: "")
+        let showItem = NSMenuItem(title: settings.text(.openSettings), action: #selector(showMainWindow), keyEquivalent: "")
         showItem.target = self
         menu.addItem(showItem)
         
-        let quitItem = NSMenuItem(title: "Quit", action: #selector(quitApp), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: settings.text(.quit), action: #selector(quitApp), keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
         

@@ -1,92 +1,110 @@
 # DockAnchor
 
-**Keep your macOS Dock exactly where you want it.**
+**让你的 macOS Dock 固定在你想要的屏幕上。**
 
-DockAnchor is a lightweight macOS utility that prevents the Dock from "jumping" between screens in multi-monitor setups. It locks the Dock to a specific monitor and intelligently remembers your preferences for different environments (e.g., Home vs. Office).
+DockAnchor 是一款轻量级 macOS 工具，用于防止多显示器环境中 Dock 在不同屏幕之间“跳来跳去”。它可以将 Dock 锚定到指定显示器，并根据不同使用环境（例如家里、办公室、移动办公）智能记住你的偏好。
 
-> **Fork Note:** This is a modernized fork of the original [DockAnchor](https://github.com/bwya77/DockAnchor). It adds hardware-level fingerprinting, environment collections, and Apple Silicon optimization.
-
----
-
-## ✨ New Features in v2.0
-
-### 🖥️ Hardware-Level Fingerprinting
-Gone are the days of the Dock jumping because macOS confused two identical monitors. DockAnchor now identifies displays by their **Physical Serial Number** and **UUID**, ensuring rock-solid stability even if you swap ports.
-
-### 🌍 Environment Collections
-DockAnchor automatically detects where you are:
-* **At Home?** It anchors to your ultrawide gaming monitor.
-* **At Work?** It anchors to your center Dell monitor.
-* **On the Go?** It defaults to your MacBook's built-in display.
-* *No manual switching required.*
-
-### 🔓 "Hold Option" to Unlock
-Need the Dock on a different screen for just a second?
-* **Hold the `Option (⌥)` key** and move your mouse to the bottom of any screen.
-* The Dock will behave normally.
-* Release the key, and the anchor re-engages immediately.
+> **分支说明：** 这是原版 [DockAnchor](https://github.com/bwya77/DockAnchor) 的现代化分支，增加了硬件级显示器识别、环境配置集合，以及 Apple Silicon 优化。
 
 ---
 
-## 🚀 Installation
+## ✨ v2.0 新功能
 
-### 1. Download
-Download the latest `DockAnchor.zip` from the [Releases Page](../../releases).
+### 🖥️ 硬件级显示器识别
 
-### 2. Move to Applications
-Unzip the file and drag **DockAnchor** into your **Applications** folder.
+不再因为 macOS 混淆两台同型号显示器而导致 Dock 跑错屏幕。DockAnchor 会通过显示器的**物理序列号**和 **UUID** 识别设备，即使你更换接口或线缆，也能保持稳定。
 
-### 3. Open (Important!)
-Because this is a free, open-source tool, it is not notarized by Apple. You will likely see a warning that the app is "damaged" or from an "unidentified developer."
+### 🌍 环境配置集合
 
-**To bypass this:**
-1.  **Right-Click** (or Control-Click) the DockAnchor app.
-2.  Select **Open** from the menu.
-3.  Click **Open** in the dialog box.
+DockAnchor 会自动识别你当前的显示器环境：
 
-> **Still getting a "Damaged" error?**
-> macOS sometimes quarantines unsigned apps too aggressively. Run this command in Terminal to fix it:
+* **在家？** 自动锚定到你的超宽游戏显示器。
+* **在办公室？** 自动锚定到中间的 Dell 显示器。
+* **外出办公？** 默认使用 MacBook 内建显示器。
+* *无需手动来回切换。*
+
+### 🔓 按住 Option 临时解锁
+
+只是临时想把 Dock 移到另一块屏幕？
+
+* **按住 `Option (⌥)` 键**，再把鼠标移到任意屏幕底部。
+* Dock 会暂时恢复 macOS 默认行为。
+* 松开按键后，锚点保护会立刻重新生效。
+
+---
+
+## 🚀 安装
+
+### 1. 下载
+
+从 [Releases 页面](../../releases) 下载最新的 `DockAnchor.zip`。
+
+### 2. 移动到“应用程序”
+
+解压文件，并将 **DockAnchor** 拖入 **Applications（应用程序）** 文件夹。
+
+### 3. 打开应用（重要）
+
+由于这是一个免费的开源工具，暂未经过 Apple 公证。首次打开时，macOS 可能会提示应用“已损坏”或来自“身份不明的开发者”。
+
+**打开方式：**
+
+1. 对 DockAnchor 应用进行**右键点击**（或按住 Control 点击）。
+2. 在菜单中选择**打开**。
+3. 在弹窗中再次点击**打开**。
+
+> **仍然提示“已损坏”？**
+> macOS 有时会对未签名应用施加隔离标记。你可以在终端中运行下面的命令：
+>
 > ```bash
 > xattr -cr /Applications/DockAnchor.app
 > ```
 
-### 4. Permissions
-On first launch, click **"Open System Settings"** when prompted and enable accessibility permissions for DockAnchor. This allows the app to detect mouse movements and keep your Dock in place.
+### 4. 授予权限
+
+首次启动时，按提示点击**打开系统设置**，并为 DockAnchor 启用**辅助功能**权限。该权限用于检测鼠标移动并保持 Dock 在指定屏幕上。
 
 ---
 
-## ⚙️ Configuration
+## ⚙️ 配置
 
-The app runs silently in your Menu Bar.
+DockAnchor 会在菜单栏中静默运行。
 
-* **Set Anchor:** Move your mouse to the desired screen, click the menu bar icon, and select **"Set Anchor to Current Screen"**.
-* **Start/Stop:** Quickly toggle protection if you need to disable it temporarily.
-* **Hide Icon:** You can hide the menu bar icon in Settings. (Relaunch the app from Applications to bring it back).
+* **设置锚点：** 将鼠标移动到目标屏幕，点击菜单栏图标，然后选择**将当前屏幕设为锚点**。
+* **启动/停止：** 需要临时关闭时，可以快速切换保护状态。
+* **隐藏图标：** 可在设置中隐藏菜单栏图标；如需恢复，请从“应用程序”中重新启动 DockAnchor。
+* **语言切换：** 可在设置中切换中文或英文界面。
 
 ---
 
-## 🛠️ Building from Source
+## 🛠️ 从源码构建
 
-**Requirements:**
+**要求：**
+
 * Xcode 14.0+
-* macOS 13.0+ (Ventura or newer)
+* macOS 13.0+（Ventura 或更新版本）
 * Swift 5.0
 
-**Steps:**
-1.  Clone the repository.
-2.  Open `DockAnchor.xcodeproj` in Xcode.
-3.  Build and Run.
+**步骤：**
 
-*Note: If building locally, you may need to reset permissions if the app doesn't appear in System Settings:*
+1. 克隆此仓库。
+2. 用 Xcode 打开 `DockAnchor.xcodeproj`。
+3. 构建并运行。
+
+*本地构建时，如果应用没有出现在系统设置的辅助功能列表中，可能需要重置权限：*
+
 ```bash
 tccutil reset Accessibility galactic.DockAnchor.v2
+```
 
+---
 
-🤝 Credits & License
-This project is an open-source fork based on the excellent work by bwya77.
+## 🤝 致谢与许可
 
-Original Author: Bradley Wyatt (bwya77)
+本项目是基于 bwya77 出色工作的开源分支。
 
-Original Repository: DockAnchor v1.5
+原作者：Bradley Wyatt（bwya77）
 
-License: MIT License (See LICENSE file)
+原始仓库：DockAnchor v1.5
+
+许可证：MIT License（详见 `LICENSE` 文件）
